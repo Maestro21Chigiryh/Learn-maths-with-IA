@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Apprendre les Mathématiques</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+        .main-container {
+            max-width: 900px;
+            margin: auto;
+        }
+        .section-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+        textarea, button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: 1px solid #dcdcdc;
+            font-size: 16px;
+            box-sizing: border-box; /* Important pour que padding ne s'ajoute pas à la largeur */
+        }
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        button {
+            background-color: #3498db; /* Bleu clair */
+            color: white;
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        #result, #theme-result {
+            margin-top: 25px;
+            background: #eaf6ff; /* Bleu très clair pour résultat */
+            padding: 20px;
+            border-left: 6px solid #3498db;
+            border-radius: 8px;
+            white-space: pre-wrap; /* Conserve les retours à la ligne */
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95em;
+            overflow-x: auto; /* Pour le code ou texte long */
+        }
+        .loading-text {
+            color: #555;
+            font-style: italic;
+        }
+
+        /* Styles pour les cartes de thèmes */
+        #theme-cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .theme-card {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .theme-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+        .theme-card h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #3498db; /* Bleu */
+            font-size: 1.15em;
+        }
+        .theme-card p {
+            font-size: 0.9em;
+            color: #555;
+            flex-grow: 1; /* Pour que le texte pousse le bouton vers le bas si besoin */
+            margin-bottom: 15px;
+        }
+        .theme-card button.learn-btn {
+            background-color: #2ecc71; /* Vert */
+            font-size: 0.9em;
+            padding: 10px 15px;
+            width: auto; /* Ne prend pas toute la largeur */
+            align-self: flex-start; /* Aligner le bouton à gauche */
+        }
+        .theme-card button.learn-btn:hover {
+            background-color: #27ae60;
+        }
+        hr {
+            border: none;
+            height: 1px;
+            background-color: #e0e0e0;
+            margin: 40px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="section-container">
+            <h2>Apprendre par Thèmes 📚</h2>
+            <div id="theme-cards-container">
+                <!-- Les cartes de thèmes seront injectées ici par JavaScript -->
+            </div>
+            <div id="theme-result" style="display:none;"></div>
+        </div>
+
+        <hr>
+
+        <div class="section-container">
+            <h2>Recherche personnalisée de cours de mathématiques 🧠</h2>
+            <textarea id="query" placeholder="Ex: Explique-moi les multiplications à deux chiffres de manière simple..."></textarea>
+            <button onclick="searchLessonFromTextarea()">Rechercher</button>
+            <div id="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Charger les thèmes et créer les cartes au chargement de la page
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const response = await fetch('/get_themes');
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP: ${response.status}`);
+                }
+                const themes = await response.json();
+                
+                const themeCardsContainer = document.getElementById('theme-cards-container');
+                themeCardsContainer.innerHTML = ''; // Vider au cas où
+
+                if (Object.keys(themes).length === 0) {
+                    themeCardsContainer.innerHTML = '<p>Aucun thème disponible pour le moment.</p>';
+                    return;
+                }
+
+                for (const [themeKey, themeDetails] of Object.entries(themes)) {
+                    const card = document.createElement('div');
+                    card.className = 'theme-card';
+                    
+                    const title = document.createElement('h3');
+                    title.textContent = themeDetails.name;
+                    
+                    const description = document.createElement('p');
+                    description.textContent = themeDetails.description;
+
+                    const learnButton = document.createElement('button');
+                    learnButton.className = 'learn-btn';
+                    learnButton.textContent = 'Apprendre ce thème';
+                    learnButton.onclick = () => searchLessonByTheme(themeKey, themeDetails.name, 'theme-result');
+                    
+                    card.appendChild(title);
+                    card.appendChild(description);
+                    card.appendChild(learnButton);
+                    themeCardsContainer.appendChild(card);
+                }
+            } catch (error) {
+                console.error('Erreur lors du chargement des thèmes:', error);
+                const themeCardsContainer = document.getElementById('theme-cards-container');
+                themeCardsContainer.innerHTML = `<p style="color:red;">Impossible de charger les thèmes : ${error.message}</p>`;
+            }
+        });
+
+        async function searchLessonByTheme(themeKey, themeName, resultElementId) {
+            // Formulation de la requête pour Ollama basée sur le thème
+            const predefinedQuery = `Explique-moi en détail le thème de mathématiques "${themeName}" pour un enfant de 6 à 10 ans. Utilise des exemples simples et rends cela amusant.`;
+            
+            // Optionnel : on pourrait mettre la query dans le textarea pour que l'utilisateur la voie/modifie
+            // document.getElementById('query').value = predefinedQuery; 
+
+            await executeSearch(predefinedQuery, resultElementId);
+        }
+
+        async function searchLessonFromTextarea() {
+            const query = document.getElementById('query').value;
+            if (!query.trim()) {
+                const resultDiv = document.getElementById('result');
+                resultDiv.innerText = "Veuillez entrer votre question dans le champ ci-dessus.";
+                resultDiv.style.display = 'block';
+                return;
+            }
+            await executeSearch(query, 'result');
+        }
+
+        async function executeSearch(query, resultElementId) {
+            const resultDiv = document.getElementById(resultElementId);
+            resultDiv.innerHTML = '<span class="loading-text">🔄 Recherche en cours... Veuillez patienter.</span>';
+            resultDiv.style.display = 'block';
+
+            try {
+                const res = await fetch('/search_lesson', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ query: query }) // S'assurer que le backend attend 'query'
+                });
+
+                if (!res.ok) {
+                    let errorText = `Erreur HTTP: ${res.status}`;
+                    try {
+                        const errorData = await res.json();
+                        errorText += ` - ${errorData.lesson || errorData.error || 'Erreur inconnue du serveur'}`;
+                    } catch (e) { /* Ignorer si le corps n'est pas JSON */ }
+                    throw new Error(errorText);
+                }
+                
+                const data = await res.json();
+                resultDiv.innerText = data.lesson || "Aucune leçon trouvée ou erreur dans la réponse.";
+
+            } catch (error) {
+                console.error('Erreur lors de la recherche de la leçon:', error);
+                resultDiv.innerText = `❌ Erreur : ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

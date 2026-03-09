@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interactif ASL avec IA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header>
+        <h1>🎓 LEARN MATHS avec IA</h1>
+    </header>
+    
+    <!-- Sélecteur de thème -->
+    <section class="theme-selector">
+        <h2>📚 Sélection du Thème</h2>
+        <div id="theme-grid" class="theme-grid">
+            <!-- Les thèmes seront chargés ici -->
+        </div>
+        
+        <div class="quiz-generation">
+            <div class="difficulty-selector">
+                <label for="difficulty">Niveau de difficulté :</label>
+                <select id="difficulty">
+                    <option value="facile">Facile</option>
+                    <option value="moyen">Moyen</option>
+                    <option value="difficile">Difficile</option>
+                </select>
+            </div>
+            
+            <div class="difficulty-selector">
+                <label for="num-questions">Nombre de questions :</label>
+                <select id="num-questions">
+                    <option value="3">3 questions</option>
+                    <option value="5" selected>5 questions</option>
+                    <option value="8">8 questions</option>
+                    <option value="10">10 questions</option>
+                </select>
+            </div>
+            
+            <button id="generate-quiz-btn" class="generate-btn" onclick="generateQuiz()" disabled>
+                Générer le Quiz
+            </button>
+            
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <span>Génération en cours...</span>
+            </div>
+        </div>
+    </section>
+    
+    <main class="main-container">
+        <!-- Conteneur vidéo -->
+        <section class="video-container">
+            <h2>📹 Caméra</h2>
+            <img id="video" src="/video" alt="Flux vidéo en direct" onload="this.style.opacity=1">
+            
+            <div id="detection-status" class="detection-status inactive">
+                Détection INACTIVE
+            </div>
+            
+            <!-- Minuteur -->
+            <div id="timer-container" class="timer-container" style="display: none;">
+                <div class="timer-label">⏰ Temps restant:</div>
+                <div id="timer-display" class="timer-display">60s</div>
+                <div id="timer-bar" class="timer-bar">
+                    <div id="timer-progress" class="timer-progress"></div>
+                </div>
+            </div>
+            
+            <div class="detection-controls">
+                <button id="start-btn" onclick="startDetection()" class="start-btn">
+                    ▶ Commencer à répondre
+                </button>
+                <button id="stop-btn" onclick="stopDetection()" class="stop-btn">
+                    ⏸ Arrêter la détection
+                </button>
+            </div>
+            
+            <div id="validation-info" class="validation-info">
+                Sélectionnez un thème et générez un quiz pour commencer
+            </div>
+        </section>
+        
+        <!-- Conteneur QCM -->
+        <section class="qcm-container">
+            <div class="score-container">
+                <h3 id="score">Score : 0/0</h3>
+            </div>
+            
+            <div id="progress-info" class="progress-info" style="display: none;">
+                Question <span id="current-question-num">1</span> sur <span id="total-questions-num">5</span>
+            </div>
+            
+            <h2>❓ Question Actuelle</h2>
+            
+            <div class="instructions">
+                <div id="category-badge" class="category-badge">Aucun quiz généré</div>
+                
+                <div class="question-title" id="question">
+                    Veuillez générer un quiz pour commencer à jouer
+                </div>
+                
+                <div class="answer-options">
+                    <h4>Choix de réponses :</h4>
+                    <div id="options" class="options-container">
+                        <div class="option">1. Sélectionnez un thème</div>
+                        <div class="option">2. Configurez la difficulté</div>
+                        <div class="option">3. Générez votre quiz</div>
+                        <div class="option">4. Commencez à jouer !</div>
+                    </div>
+                </div>
+                
+                <div class="prediction">
+                    <strong>Signe détecté :</strong> <span id="prediction">Aucun</span>
+                </div>
+                
+                <div id="result-container" class="result">
+                    <strong>Résultat :</strong> <span id="result">En attente de votre réponse...</span>
+                    <div id="explanation" class="explanation" style="display: none;"></div>
+                </div>
+                
+                <div id="quiz-completed" class="quiz-completed" style="display: none;">
+                    <h2>🎉 Félicitations ! Quiz Terminé</h2>
+                    <div class="final-score" id="final-score">0/0</div>
+                    <p>Excellent travail ! Vous avez terminé ce quiz avec succès.</p>
+                </div>
+                
+                <!-- Carte d'apprentissage pour score insuffisant -->
+                <div id="learning-card" class="learning-card" style="display: none;">
+                    <h2>📚 Il faut apprendre davantage !</h2>
+                    <div class="learning-message">
+                        <p>Votre score est inférieur à la moyenne requise.</p>
+                        <p>Nous vous recommandons d'apprendre le thème <strong id="failed-theme"></strong> avant de recommencer.</p>
+                    </div>
+                    <div class="learning-actions">
+                        <a href="/learn" class="learning-btn">📖 Aller apprendre</a>
+                        <button onclick="resetQuiz()" class="retry-btn">🔄 Réessayer le quiz</button>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button onclick="nextQuestion()" id="next-btn">
+                        Question Suivante →
+                    </button>
+                    <button onclick="resetQuiz()" class="reset-btn">
+                        Nouveau Quiz
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+</body>
+</html>
